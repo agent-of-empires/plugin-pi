@@ -1,6 +1,6 @@
 {
   "name": "@agent-of-empires/pi-integration",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Pi-native status and prompt replies for Agent of Empires.",
   "private": true,
@@ -11,6 +11,8 @@
     "test": "bun test ../tests"
   },
   "omp": {
-    "extensions": ["./index.ts"]
+    "extensions": [
+      "./index.ts"
+    ]
   }
 }

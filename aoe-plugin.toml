@@ -1,6 +1,6 @@
 id = "agent-of-empires.pi"
 name = "Pi Companion Integration"
-version = "0.1.0"
+version = "0.2.0"
 api_version = 57
 aoe_version = ">=1.11.0, <2.0.0"
 description = "Pi-native status and prompt replies for Agent of Empires."
