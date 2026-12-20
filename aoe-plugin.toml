@@ -3,14 +3,14 @@ name = "Pi Companion Integration"
 version = "0.2.2"
 api_version = 46
 aoe_version = ">=1.29.0"
-description = "Pi-native status and prompt replies for Agent of Empires."
+description = "Pi-native status for Agent of Empires."
 capabilities = ["session.integration"]
 
 [[agent_integrations]]
 tool = "pi"
 command = "pi"
 provider_versions = ["^1.0.0"]
-replies = true
+replies = false
 
 [agent_integrations.launch]
 oneshot_flag = "-p"

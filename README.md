@@ -1,13 +1,13 @@
 # Pi Companion Integration
 
-Pi-native session status and prompt replies for Agent of Empires.
+Pi-native session status for Agent of Empires.
 
-This repository ships the companion **Pi** extension (`pi-integration/index.ts`) that publishes Pi's own status and prompt identity into AoE's integration report, answers explicit replies using Pi's own keymap, and declares provider version ranges so an incompatible Pi runtime is reported rather than silently degraded. While the extension is missing or disabled, pane detection stays as the fallback via `detection.mode = "native_or_pane"`.
+This repository ships the companion **Pi** extension (`pi-integration/index.ts`) that publishes Pi's own status into AoE's integration report and declares provider version ranges so an incompatible Pi runtime is reported rather than silently degraded. Pi prompt replies are not enabled yet. While the extension is missing or disabled, pane detection stays as the fallback via `detection.mode = "native_or_pane"`.
 
 ## Scope (#5292)
 
 - A Pi extension that publishes status and prompt identity into AoE's integration report.
-- Explicit replies using Pi's own keymap and version-gated reply contract.
+- Explicit prompt replies are disabled until Pi exposes the required prompt APIs.
 - Provider version declaration (`provider_versions = ["^1.0.0"]`), so an incompatible Pi version is reported rather than silently degraded.
 - Declared pane fallback (`detection.mode = "native_or_pane"`) while the extension is missing or disabled.
 - Supports issue #7478: once built, this plugin replaces the bundled `aoe-agent` default with Pi through `pi-acp`, pointing the default Structured path at Pi once installed.
@@ -43,15 +43,15 @@ The plugin manifest is `aoe-plugin.toml`:
 |---|---|
 | id | `agent-of-empires.pi` |
 | name | Pi Companion Integration |
-| version | 0.1.0 |
-| api_version | 57 |
-| aoe_version | `>=1.11.0, <2.0.0` |
+| version | 0.2.3 |
+| api_version | 46 |
+| aoe_version | `>=1.29.0` |
 | capabilities | `["session.integration"]` |
 
 Key fields:
 
-- `capabilities = ["session.integration"]` — required for provider-native status and replies.
-- `[[agent_integrations]] tool = "pi"`, `command = "pi"`, `provider_versions = ["^1.0.0"]`, `replies = true`.
+- `capabilities = ["session.integration"]` — required for provider-native status.
+- `[[agent_integrations]] tool = "pi"`, `command = "pi"`, `provider_versions = ["^1.0.0"]`, `replies = false`.
 - `[agent_integrations.detection] mode = "native_or_pane"` — keeps core's pane heuristics until the companion publishes a fresh report describing the session.
 - `[agent_integrations.detection.pane]` rules match the live loader lines (spinner, interrupt hint, input box, parked prompt, key-hinted footer rows) so status transitions line up with the pane heuristic on the same session.
 

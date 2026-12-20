@@ -11,7 +11,7 @@ test("aoe-plugin.toml declares the pi integration contract", () => {
   expect(manifest).toContain("capabilities = [\"session.integration\"]");
   expect(manifest).toContain("tool = \"pi\"");
   expect(manifest).toContain("provider_versions = [\"^1.0.0\"]");
-  expect(manifest).toContain("replies = true");
+  expect(manifest).toContain("replies = false");
   expect(manifest).toContain("mode = \"native_or_pane\"");
   // The extension file the manifest installs must exist.
   const source = /source = "(.*)"/.exec(manifest)?.[1];
