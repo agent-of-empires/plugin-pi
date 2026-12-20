@@ -1,4 +1,6 @@
 import { expect, mock, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import piIntegration, {
   canonicalLaunchId,
@@ -36,6 +38,33 @@ const validReply = {
   response_id: "7d442dd2-7b10-4cc4-9207-123456789abc",
   response: { kind: "question", answers: [{ id: "q1", selected_options: ["two"] }] },
 };
+
+test("session_start runs on Pi 1.10 without a ctx.agent field", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "aoe-pi-test-"));
+  const previousInstance = process.env.AOE_INSTANCE_ID;
+  const previousDir = process.env.AOE_INTEGRATION_DIR;
+  const handlers: Record<string, (event: unknown, ctx: unknown) => unknown> = {};
+  process.env.AOE_INSTANCE_ID = "instance-a";
+  process.env.AOE_INTEGRATION_DIR = path.join(dir, "instance-a");
+  try {
+    piIntegration({ on(event: string, handler: (event: unknown, ctx: unknown) => unknown) { handlers[event] = handler; } });
+    const ctx = {
+      sessionManager: { getSessionId: () => "session-a" },
+      isIdle: () => true,
+      ui: { onTerminalInput: () => () => {} },
+    };
+    await handlers.session_start({}, ctx);
+    const snapshot = JSON.parse(readFileSync(path.join(process.env.AOE_INTEGRATION_DIR!, "integration-agent-of-empires.pi.json"), "utf8"));
+    expect(snapshot.provider_version).toBe("1.10.0");
+    expect(snapshot.provider_session_id).toBe("session-a");
+    expect(snapshot.status).toBe("idle");
+    await handlers.session_shutdown({}, ctx);
+  } finally {
+    if (previousInstance === undefined) delete process.env.AOE_INSTANCE_ID; else process.env.AOE_INSTANCE_ID = previousInstance;
+    if (previousDir === undefined) delete process.env.AOE_INTEGRATION_DIR; else process.env.AOE_INTEGRATION_DIR = previousDir;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test("the loaded pi extension registers no hooks outside an AoE instance", () => {
   const previous = process.env.AOE_INSTANCE_ID;

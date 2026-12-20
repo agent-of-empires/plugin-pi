@@ -373,6 +373,7 @@ export default function (pi: any): void {
   let approvalBindings: string[] = [];
   let cancelBindings: string[] = [];
   let handledPromptId: string | undefined;
+  let uiPromptOpen = false;
 
   let providerVersion = "";
   const currentSnapshot = (): Snapshot => ({ schema_version: 1, instance_id: instanceId, provider_version: providerVersion,
@@ -401,7 +402,7 @@ export default function (pi: any): void {
       : activeApproval?.replyable ? { kind: "approval" as const, id: activeApproval.id, title: activeApproval.title, allow_always: false }
       : remote?.answerable ? { kind: "approval" as const, id: remote.id, title: remote.title, allow_always: false }
       : null;
-    publish(nextPrompt, currentAsk || asking || activeApproval || remote ? "waiting" : activity);
+    publish(nextPrompt, currentAsk || asking || activeApproval || remote || uiPromptOpen ? "waiting" : activity);
   };
 
   const handleReply = (reply: Reply): boolean => {
@@ -446,7 +447,8 @@ export default function (pi: any): void {
   });
 
   pi.on("session_start", async (_event, ctx) => {
-    if (ctx.agent.kind !== "main") return;
+    const agent = (ctx as { agent?: { kind?: string } }).agent;
+    if (agent?.kind && agent.kind !== "main") return;
     sessionId = ctx.sessionManager.getSessionId();
     if (!sessionId) return;
     activity = ctx.isIdle() ? "idle" : "running";
@@ -539,6 +541,8 @@ export default function (pi: any): void {
     publishActivity();
   });
 
+  pi.on("ui_prompt_start", () => { uiPromptOpen = true; publishActivity(); });
+  pi.on("ui_prompt_end", () => { uiPromptOpen = false; publishActivity(); });
   pi.on("agent_start", () => { activity = "running"; publishActivity(); });
   pi.on("agent_end", event => { activity = (event as { willContinue?: boolean }).willContinue ? "running" : "idle"; publishActivity(); });
   pi.on("session_shutdown", async () => {
