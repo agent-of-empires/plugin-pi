@@ -72,7 +72,7 @@ While the companion extension is missing or disabled, AoE relies on core's built
 Releases use release-please, the same flow as the other plugins in the org.
 
 1. Every push to `main` refreshes one `chore(release): X.Y.Z` pull request. It bumps `pi-integration/package.json` and `aoe-plugin.toml` and writes `CHANGELOG.md`.
-2. GitHub does not start `pull_request` workflows for a PR opened with `GITHUB_TOKEN`. Close and reopen the release PR so the checks run, then merge it.
+2. GitHub creates `pull_request` workflow runs for the release PR in an approval-required state. A maintainer with write access must select **Approve workflows to run** in the merge box so the required checks run, then merge it.
 3. Merging creates the `vX.Y.Z` tag and the GitHub Release. `release-please.yml` then calls `release.yml` in the same run. It re-runs the checks, refuses a tag that disagrees with `pi-integration/package.json` or `aoe-plugin.toml`, and attaches `plugin-pi-vX.Y.Z.tar.gz` and its `.sha256`.
 
 The manifest `.release-please-manifest.json` names the last published version. Once a tag exists for that version, no manual step is needed. To cut a bootstrap release before the first release PR:
