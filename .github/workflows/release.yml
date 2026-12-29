@@ -57,7 +57,7 @@ jobs:
             echo "::notice::${RELEASE_TAG} does not exist yet; releasing ${GITHUB_SHA} and tagging it there."
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.ref.outputs.ref }}
           persist-credentials: false
