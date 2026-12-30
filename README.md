@@ -69,17 +69,31 @@ While the companion extension is missing or disabled, AoE relies on core's built
 
 ## Release
 
-Releases use release-please, the same flow as the other plugins in the org.
+Release Please opens a PR with the next version and changelog. If GitHub
+requests approval to run the bot's checks, select **Approve workflows to run**
+on the latest commit. Review the release PR and merge after CI passes.
 
-1. Every push to `main` refreshes one `chore(release): X.Y.Z` pull request. It bumps `pi-integration/package.json` and `aoe-plugin.toml` and writes `CHANGELOG.md`.
-2. GitHub creates `pull_request` workflow runs for the release PR in an approval-required state. A maintainer with write access must select **Approve workflows to run** in the merge box so the required checks run, then merge it.
-3. Merging creates the `vX.Y.Z` tag and the GitHub Release. `release-please.yml` then calls `release.yml` in the same run. It re-runs the checks, refuses a tag that disagrees with `pi-integration/package.json` or `aoe-plugin.toml`, and attaches `plugin-pi-vX.Y.Z.tar.gz` and its `.sha256`.
+Before using this workflow, enable a tag ruleset that covers stable release
+tags and blocks updates and deletions without bypass, while allowing Release
+Please to create tags. The publisher cannot lock a tag during publication.
 
-The manifest `.release-please-manifest.json` names the last published version. Once a tag exists for that version, no manual step is needed. To cut a bootstrap release before the first release PR:
+A retry leaves invalid or unexpected draft assets untouched. Ask a maintainer
+to inspect the draft if publication stops for this reason or if workflow files
+changed on `main` after the tagged commit. A retry of an older version does not
+replace a newer stable release as Latest. If a newer run supersedes a pending
+publisher, retry the unpublished draft from `main`.
 
-```bash
-gh workflow run release.yml -f tag=v0.1.0
-```
+The merge tags the release commit and creates a draft. GitHub Actions checks
+that exact commit and uploads the source archive and SHA-256 before making
+it public. Retry an unpublished draft with
+`gh workflow run release.yml --ref main -f tag=vX.Y.Z`. Do not move release tags
+or use this workflow to change an already published release.
+
+If Release Please fails before creating a draft, fix the failure and rerun
+**Release Please** from `main` (`gh workflow run release-please.yml --ref main`).
+Use `release.yml` only after a draft exists. If a tag exists but the draft
+cannot be recovered, leave the tag unchanged and ask a maintainer to recover
+the draft for that exact commit.
 
 ## License
 
